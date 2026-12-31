@@ -1,0 +1,4 @@
+#!/bin/sh
+# GlassPaw OS session: KWin is the compositor, glasspaw-shell is everything on top of it.
+export XDG_CURRENT_DESKTOP=GlassPaw
+exec kwin_wayland --xwayland --exit-with-session /usr/libexec/glasspaw-shell

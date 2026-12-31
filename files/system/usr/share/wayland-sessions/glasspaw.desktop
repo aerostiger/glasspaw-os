@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=GlassPaw
+Comment=GlassPaw OS desktop
+Exec=/usr/libexec/glasspaw-session
+Type=Application
+DesktopNames=GlassPaw

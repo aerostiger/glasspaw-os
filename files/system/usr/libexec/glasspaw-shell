@@ -1,0 +1,5 @@
+#!/bin/sh
+# Placeholder shell for the first build: wallpaper plus one terminal.
+# Closing the terminal ends the session. The real taskbar and Start menu replace this.
+swaybg -i /usr/share/glasspaw/wallpaper.jpg -m fill &
+exec konsole

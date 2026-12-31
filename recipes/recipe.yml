@@ -2,44 +2,49 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
 # image will be published to ghcr.io/<user>/<name>
 name: glasspaw-os
-# description will be included in the image's metadata
-description: This is my personal OS image.
+description: GlassPaw OS - a glass-era desktop on Fedora Atomic.
 
-# the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific version of Fedora as well
+# Universal Blue's base image: Fedora Atomic with no desktop at all.
+base-image: ghcr.io/ublue-os/base-main
+image-version: latest
 
-# module configuration, executed in order
-# you can include multiple instances of the same module
 modules:
+  # copies files/system/* into the image's root folder /
   - type: files
     files:
       - source: system
-        destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
+        destination: /
 
   - type: dnf
-    repos:
-      copr:
-        - atim/starship
     install:
       packages:
-        - micro
-        - starship
-    remove:
-      packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        # compositor (windows, glass, animations) without the Plasma shell
+        - kwin-wayland
+        - xorg-x11-server-Xwayland
+        - plasma-breeze
+        # login screen
+        - sddm
+        - sddm-wayland-generic
+        # placeholder shell pieces for the first build
+        - konsole
+        - swaybg
+        - NetworkManager-tui
+
+  - type: systemd
+    system:
+      enabled:
+        - sddm.service
+
+  # boot to the graphical login screen
+  - type: script
+    snippets:
+      - "ln -sf /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target"
 
   - type: default-flatpaks
     configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
+      - notify: false
         scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
+        install:
           - org.mozilla.firefox
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
 
-  - type: signing # this sets up the proper policy & signing files for signed images to work fully
+  - type: signing
