@@ -1,0 +1,39 @@
+name: build-iso
+# Makes an installable ISO of the latest GlassPaw OS image.
+# Runs when the file iso-request changes, or when started by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "iso-request"
+      - ".github/workflows/build-iso.yml"
+  workflow_dispatch:
+jobs:
+  iso:
+    name: Build install ISO
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Install BlueBuild CLI
+        run: docker run --pull always --rm ghcr.io/blue-build/cli:latest-installer | sudo bash
+      - name: Log in to registry
+        run: echo "${{ github.token }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Generate ISO
+        run: |
+          mkdir iso && cd iso
+          sudo bluebuild generate-iso --iso-name glasspaw-os.iso image ghcr.io/${{ github.repository_owner }}/glasspaw-os:latest
+          ls -lh
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: glasspaw-os-iso
+          path: iso/glasspaw-os.iso
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
